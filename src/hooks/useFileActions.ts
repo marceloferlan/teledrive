@@ -6,6 +6,7 @@ import {
   folderIdForPath,
   fullPathForFolder,
   findFoldersByPath,
+  syncFileCaptionFolders,
 } from "../lib/storage/metadataStore";
 import { useFileStore } from "../stores/fileStore";
 import { useAuthStore } from "../stores/authStore";
@@ -974,6 +975,17 @@ export function useFileActions() {
 
       toast.success(t("actions.move.success", { count: fileIds.length }));
       await applyOptimistic(channelId, updatedFiles, { eventType: "files.moved", eventPayload: { count: fileIds.length, target: targetFolderPath } });
+
+      // Keep the Telegram captions in step with the index (used for recovery).
+      // Fire-and-forget: the index is already saved and stays authoritative.
+      const movedRealFiles = updatedFiles.filter(
+        (f, i) => f !== files[i] && !isFolder(f) && !f.trashed
+      );
+      if (movedRealFiles.length > 0) {
+        void syncFileCaptionFolders(channelId, movedRealFiles).catch((err) =>
+          logger.warn("Caption sync after move failed:", err)
+        );
+      }
     } catch (err: unknown) {
       logger.error("Failed to move items:", err);
       toast.error(getErrorMessage(err, t("actions.move.failed")));

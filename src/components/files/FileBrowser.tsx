@@ -25,6 +25,7 @@ import {
   RefreshCw,
   Calendar,
   HardDrive,
+  FolderInput,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -43,6 +44,7 @@ import { FileIcon } from "./FileIcon";
 import { FolderIcon } from "./FolderIcon";
 import { FileContextMenu } from "./FileContextMenu";
 import { FileActionsMenu } from "./FileActionsMenu";
+import { MoveToDialog } from "./MoveToDialog";
 import { FileInfoDialog } from "./FileInfoDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -221,6 +223,7 @@ interface FolderGridCardProps {
   onEdit: (file: TeleFile) => void;
   onDownload: (file: TeleFile) => void;
   onRename: (file: TeleFile) => void;
+  onMoveTo?: (file: TeleFile) => void;
   onStarToggle: (file: TeleFile) => void;
   onTrash: (file: TeleFile) => void;
   onDeletePermanently: (file: TeleFile) => void;
@@ -246,6 +249,7 @@ const FolderGridCard = React.memo(function FolderGridCard({
   onEdit,
   onDownload,
   onRename,
+  onMoveTo,
   onStarToggle,
   onTrash,
   onDeletePermanently,
@@ -260,6 +264,7 @@ const FolderGridCard = React.memo(function FolderGridCard({
       onEdit={onEdit}
       onDownload={onDownload}
       onRename={onRename}
+      onMoveTo={onMoveTo}
       onStarToggle={onStarToggle}
       onTrash={onTrash}
       onDeletePermanently={onDeletePermanently}
@@ -319,6 +324,7 @@ const FolderGridCard = React.memo(function FolderGridCard({
             onEdit={onEdit}
             onDownload={onDownload}
             onRename={onRename}
+            onMoveTo={onMoveTo}
             onStarToggle={onStarToggle}
             onTrash={onTrash}
             onDeletePermanently={onDeletePermanently}
@@ -353,6 +359,7 @@ interface FileGridCardProps {
   onEdit: (file: TeleFile) => void;
   onDownload: (file: TeleFile) => void;
   onRename: (file: TeleFile) => void;
+  onMoveTo?: (file: TeleFile) => void;
   onStarToggle: (file: TeleFile) => void;
   onTrash: (file: TeleFile) => void;
   onDeletePermanently: (file: TeleFile) => void;
@@ -383,6 +390,7 @@ const FileGridCard = React.memo(function FileGridCard({
   onEdit,
   onDownload,
   onRename,
+  onMoveTo,
   onStarToggle,
   onTrash,
   onDeletePermanently,
@@ -399,6 +407,7 @@ const FileGridCard = React.memo(function FileGridCard({
       onEdit={onEdit}
       onDownload={onDownload}
       onRename={onRename}
+      onMoveTo={onMoveTo}
       onStarToggle={onStarToggle}
       onTrash={onTrash}
       onDeletePermanently={onDeletePermanently}
@@ -446,6 +455,7 @@ const FileGridCard = React.memo(function FileGridCard({
               onEdit={onEdit}
               onDownload={onDownload}
               onRename={onRename}
+              onMoveTo={onMoveTo}
               onStarToggle={onStarToggle}
               onTrash={onTrash}
               onDeletePermanently={onDeletePermanently}
@@ -525,6 +535,7 @@ interface FileListRowProps {
   onEdit: (file: TeleFile) => void;
   onDownload: (file: TeleFile) => void;
   onRename: (file: TeleFile) => void;
+  onMoveTo?: (file: TeleFile) => void;
   onStarToggle: (file: TeleFile) => void;
   onTrash: (file: TeleFile) => void;
   onDeletePermanently: (file: TeleFile) => void;
@@ -557,6 +568,7 @@ const FileListRow = React.memo(function FileListRow({
   onEdit,
   onDownload,
   onRename,
+  onMoveTo,
   onStarToggle,
   onTrash,
   onDeletePermanently,
@@ -573,6 +585,7 @@ const FileListRow = React.memo(function FileListRow({
       onEdit={onEdit}
       onDownload={onDownload}
       onRename={onRename}
+      onMoveTo={onMoveTo}
       onStarToggle={onStarToggle}
       onTrash={onTrash}
       onDeletePermanently={onDeletePermanently}
@@ -649,6 +662,7 @@ const FileListRow = React.memo(function FileListRow({
               onEdit={onEdit}
               onDownload={onDownload}
               onRename={onRename}
+              onMoveTo={onMoveTo}
               onStarToggle={onStarToggle}
               onTrash={onTrash}
               onDeletePermanently={onDeletePermanently}
@@ -718,6 +732,7 @@ export function FileBrowser({ folderPath = "/", mode = "drive", searchQuery = ""
   const isMobile = useIsMobile();
   const touchTimeoutRef = useRef<number | null>(null);
   const [mobileContextFile, setMobileContextFile] = useState<TeleFile | null>(null);
+  const [moveItems, setMoveItems] = useState<TeleFile[]>([]);
   const [dateRangeFilter, setDateRangeFilter] = useState<DateRangeFilter>("all");
   const [sizeRangeFilter, setSizeRangeFilter] = useState<SizeRangeFilter>("all");
 
@@ -1335,6 +1350,17 @@ export function FileBrowser({ folderPath = "/", mode = "drive", searchQuery = ""
     setRenameDialogOpen(true);
   }, []);
 
+  const openMoveDialog = useCallback((file: TeleFile) => {
+    // Moving a file that is part of a multi-selection moves the whole selection.
+    const { files: allFiles, selectedIds: ids } = useFileStore.getState();
+    if (ids.length > 1 && ids.includes(file.id)) {
+      const idSet = new Set(ids);
+      setMoveItems(allFiles.filter((f) => idSet.has(f.id)));
+    } else {
+      setMoveItems([file]);
+    }
+  }, []);
+
   // Listen to keyboard shortcut events
   useEffect(() => {
     const handleRenameEvent = (e: Event) => {
@@ -1747,7 +1773,7 @@ export function FileBrowser({ folderPath = "/", mode = "drive", searchQuery = ""
                 setDateRangeFilter("all");
                 setSizeRangeFilter("all");
               }}
-              aria-label={t("browser.filters.clear", "Clear filters")}
+              aria-label={t("browser.filters.clearLabel", "Clear filters")}
               className="px-2 py-1.5 text-xs font-medium rounded-lg text-[#0b57d0] dark:text-[#a8c7fa] hover:bg-[#f0f4f9] dark:hover:bg-[#1f2124] cursor-pointer whitespace-nowrap inline-flex items-center gap-1 shrink-0"
             >
               <X className="h-3.5 w-3.5" />
@@ -1886,6 +1912,7 @@ export function FileBrowser({ folderPath = "/", mode = "drive", searchQuery = ""
                       onEdit={handleEdit}
                       onDownload={handleDownload}
                       onRename={openRenameDialog}
+                      onMoveTo={openMoveDialog}
                       onStarToggle={toggleStar}
                       onTrash={moveToTrash}
                       onDeletePermanently={setDeleteTarget}
@@ -1940,6 +1967,7 @@ export function FileBrowser({ folderPath = "/", mode = "drive", searchQuery = ""
                       onEdit={handleEdit}
                       onDownload={handleDownload}
                       onRename={openRenameDialog}
+                      onMoveTo={openMoveDialog}
                       onStarToggle={toggleStar}
                       onTrash={moveToTrash}
                       onDeletePermanently={setDeleteTarget}
@@ -2019,6 +2047,7 @@ export function FileBrowser({ folderPath = "/", mode = "drive", searchQuery = ""
                     onEdit={handleEdit}
                     onDownload={handleDownload}
                     onRename={openRenameDialog}
+                    onMoveTo={openMoveDialog}
                     onStarToggle={toggleStar}
                     onTrash={moveToTrash}
                     onDeletePermanently={setDeleteTarget}
@@ -2132,6 +2161,18 @@ export function FileBrowser({ folderPath = "/", mode = "drive", searchQuery = ""
                 </button>
                 <button
                   type="button"
+                  onClick={() => {
+                    const { files: allFiles, selectedIds: ids } = useFileStore.getState();
+                    const idSet = new Set(ids);
+                    setMoveItems(allFiles.filter((f) => idSet.has(f.id)));
+                  }}
+                  className="h-8.5 w-8.5 rounded-full flex items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:text-[#0b57d0] dark:hover:text-[#a8c7fa] hover:bg-[#f0f4f9] dark:hover:bg-[#1f2124] transition-colors cursor-pointer border-0 bg-transparent outline-none"
+                  title={t("browser.bulkBar.moveSelected")}
+                >
+                  <FolderInput className="h-4.5 w-4.5" />
+                </button>
+                <button
+                  type="button"
                   onClick={handleBulkTrash}
                   className="h-8.5 w-8.5 rounded-full flex items-center justify-center text-[#444746] dark:text-[#c4c7c5] hover:text-red-600 dark:hover:text-red-400 hover:bg-[#f0f4f9] dark:hover:bg-[#1f2124] transition-colors cursor-pointer border-0 bg-transparent outline-none"
                   title={t("browser.bulkBar.moveSelectedToTrash")}
@@ -2189,6 +2230,17 @@ export function FileBrowser({ folderPath = "/", mode = "drive", searchQuery = ""
       </Dialog>
 
       {/* dialog for renaming file */}
+      <MoveToDialog
+        items={moveItems}
+        onClose={() => setMoveItems([])}
+        onConfirm={(target) => {
+          const ids = moveItems.map((f) => f.id);
+          setMoveItems([]);
+          clearSelection();
+          void moveMultipleFilesOrFolders(ids, target);
+        }}
+      />
+
       <Dialog open={renameDialogOpen} onOpenChange={setRenameDialogOpen}>
         <DialogContent className="rounded-2xl sm:rounded-3xl max-w-sm sm:max-w-md p-6 bg-white dark:bg-[#0e1015] border border-slate-200/90 dark:border-white/[0.08] shadow-2xl">
           <DialogHeader>
@@ -2307,6 +2359,19 @@ export function FileBrowser({ folderPath = "/", mode = "drive", searchQuery = ""
                     >
                       <Edit2 className="h-4 w-4 text-slate-500" />
                       <span>{t("menu.rename")}</span>
+                    </button>
+                  )}
+                  {!mobileContextFile.trashed && !mobileContextFile.archived && (
+                    <button
+                      onClick={() => {
+                        const f = mobileContextFile;
+                        setMobileContextFile(null);
+                        openMoveDialog(f);
+                      }}
+                      className="flex items-center gap-3 px-3 py-3 text-sm rounded-xl hover:bg-slate-100 dark:hover:bg-[#1f2124] text-left font-semibold text-slate-700 dark:text-slate-200 border-0 cursor-pointer w-full bg-transparent"
+                    >
+                      <FolderInput className="h-4 w-4 text-slate-500" />
+                      <span>{t("menu.moveTo")}</span>
                     </button>
                   )}
                   {!mobileContextFile.trashed && (

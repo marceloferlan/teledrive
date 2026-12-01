@@ -14,7 +14,9 @@
     "restore": "Restaurar",
     "deletePermanently": "Excluir permanentemente",
     "moveToTrash": "Mover para a lixeira",
-    "downloadAsZip": "Baixar como ZIP"
+    "downloadAsZip": "Baixar como ZIP",
+    "getInfo": "Ver informações",
+    "moreActions": "Mais ações"
   },
   "browser": {
     "fileType": {
@@ -114,7 +116,19 @@
       "documents": "Documentos",
       "images": "Imagens",
       "videos": "Vídeos",
-      "audio": "Áudio"
+      "audio": "Áudio",
+      "dateLabel": "Filtrar por data",
+      "dateAny": "Qualquer data",
+      "date7d": "Últimos 7 dias",
+      "date30d": "Últimos 30 dias",
+      "date1y": "Último ano",
+      "sizeLabel": "Filtrar por tamanho",
+      "sizeAny": "Qualquer tamanho",
+      "sizeSmall": "< 1 MB",
+      "sizeMedium": "1 – 100 MB",
+      "sizeLarge": "> 100 MB",
+      "clear": "Limpar",
+      "clearLabel": "Limpar filtros"
     },
     "sections": {
       "folders": "Pastas",
@@ -141,7 +155,8 @@
       "moveSelectedToTrash": "Mover selecionados para a lixeira",
       "clearSelection": "Limpar seleção",
       "selected_zero": "selecionados",
-      "downloadSelected": "Baixar selecionados"
+      "downloadSelected": "Baixar selecionados",
+      "moveSelected": "Mover selecionados"
     },
     "mobileMenu": {
       "addToStarred": "Adicionar às estrelas",
@@ -178,8 +193,18 @@
         "description_one": "Isso vai excluir permanentemente <strong>{{count}} item selecionado</strong> do seu canal de armazenamento no Telegram. Essa ação não pode ser desfeita.",
         "description_other": "Isso vai excluir permanentemente <strong>{{count}} itens selecionados</strong> do seu canal de armazenamento no Telegram. Essa ação não pode ser desfeita.",
         "description_zero": "Isso vai excluir permanentemente <strong>{{count}} itens selecionados</strong> do seu canal de armazenamento no Telegram. Essa ação não pode ser desfeita."
+      },
+      "move": {
+        "title_one": "Mover {{count}} item",
+        "title_other": "Mover {{count}} itens",
+        "location": "Local:",
+        "root": "Meu Drive",
+        "up": "Voltar",
+        "noFolders": "Nenhuma pasta aqui",
+        "submit": "Mover para cá"
       }
-    }
+    },
+    "selectAll": "Selecionar todos os itens"
   },
   "actions": {
     "bootstrapPending": "Seu Drive ainda está carregando. Tente novamente em instantes.",
@@ -267,5 +292,19 @@
       "success_zero": "{{count}} itens movidos"
     },
     "indexStuck": "Não foi possível salvar as alterações ainda. Suas alterações foram mantidas localmente e serão tentadas automaticamente — ou use Tentar novamente no banner."
+  },
+  "info": {
+    "encrypted": "Criptografado de ponta a ponta",
+    "offline": "Disponível offline",
+    "starred": "Com estrela",
+    "totalSize": "Tamanho total",
+    "size": "Tamanho",
+    "contents": "Conteúdo",
+    "contentsSummary": "{{files}} arquivos, {{folders}} pastas",
+    "type": "Tipo",
+    "folder": "Pasta",
+    "location": "Local",
+    "modified": "Última modificação",
+    "breakdown": "Uso do armazenamento"
   }
 }

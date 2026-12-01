@@ -168,5 +168,6 @@
     "slideLabel": "Slide {{number}} of {{total}}",
     "emptySlide": "Empty slide",
     "speakerNotes": "Notes:"
-  }
+  },
+  "connecting": "Connecting..."
 }

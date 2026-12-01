@@ -4,7 +4,8 @@
     "close": "Close"
   },
   "splash": {
-    "connecting": "Connecting to Telegram..."
+    "connecting": "Connecting to Telegram...",
+    "restoringSession": "Restoring session..."
   },
   "secureStore": {
     "unavailable": "Secure storage is unavailable. TeleDrive could not reach the system keychain, so your login and keys are not being saved. Allow keychain access and restart the app."
@@ -141,6 +142,7 @@
     "done": "Downloaded",
     "cancelled": "Cancelled",
     "failedStatus": "Failed",
-    "retry": "Retry download"
+    "retry": "Retry download",
+    "panelLabel": "File transfers"
   }
 }

@@ -5,6 +5,7 @@ import { bytesToHex } from "@noble/hashes/utils";
 import { getClient } from "../telegram/client";
 import { canonicalChannelId } from "../telegram/peerId";
 import { TeleFile } from "../types";
+import { resolveFileSegments } from "../files/segmentHelpers";
 import { useFileStore } from "../../stores/fileStore";
 import { useEncryptionStore } from "../secure/e2ee";
 import { enqueueSave, getIndexQueue } from "./indexQueue";
@@ -1350,6 +1351,58 @@ export async function deleteTelegramMessage(
     "deleteMessages",
     3
   );
+}
+
+/**
+ * Rewrites the `teledrive_file` caption of every Telegram message backing the
+ * given files so it carries their current folder. Keeps the caption (used to
+ * recover files missing from the index) in sync after a move. Best-effort:
+ * a failed edit is logged and skipped, the index stays the source of truth.
+ */
+export async function syncFileCaptionFolders(
+  channelId: string,
+  files: TeleFile[]
+): Promise<void> {
+  const client = getClient();
+  const peer = await resolveChannelInputPeer(channelId);
+  for (const file of files) {
+    const segments = resolveFileSegments(file);
+    const total = segments.length;
+    const folder = normalizeFolderPath(file.folderPath);
+    for (let i = 0; i < total; i++) {
+      const isMulti = total > 1;
+      const caption =
+        i === 0
+          ? `teledrive_file:${JSON.stringify({
+              folder,
+              ...(isMulti ? { name: file.name, seg: 0, totalSegs: total } : {}),
+            })}`
+          : `teledrive_file_part:${JSON.stringify({
+              folder,
+              name: file.name,
+              seg: i,
+              totalSegs: total,
+            })}`;
+      try {
+        await withTelegramRetry(
+          () =>
+            withTimeout(
+              client.editMessage(peer, { message: segments[i].messageId, text: caption }),
+              15_000,
+              "editMessage(caption)"
+            ),
+          "editMessage(caption)",
+          3
+        );
+      } catch (err: any) {
+        if (/MESSAGE_NOT_MODIFIED/i.test(String(err?.message ?? err))) continue;
+        logger.warn(
+          `[metadataStore] Could not update caption of message ${segments[i].messageId} (non-fatal):`,
+          err?.message || err
+        );
+      }
+    }
+  }
 }
 
 /**

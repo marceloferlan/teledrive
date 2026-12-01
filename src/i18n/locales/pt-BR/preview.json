@@ -176,5 +176,6 @@
     "slideLabel": "Slide {{number}} de {{total}}",
     "emptySlide": "Slide vazio",
     "speakerNotes": "Notas:"
-  }
+  },
+  "connecting": "Conectando..."
 }

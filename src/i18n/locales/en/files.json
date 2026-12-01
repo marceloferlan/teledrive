@@ -14,7 +14,9 @@
     "restore": "Restore",
     "deletePermanently": "Delete Permanently",
     "moveToTrash": "Move to Trash",
-    "downloadAsZip": "Download as ZIP"
+    "downloadAsZip": "Download as ZIP",
+    "getInfo": "Get Info",
+    "moreActions": "More actions"
   },
   "browser": {
     "fileType": {
@@ -114,7 +116,19 @@
       "documents": "Documents",
       "images": "Images",
       "videos": "Videos",
-      "audio": "Audio"
+      "audio": "Audio",
+      "dateLabel": "Filter by date",
+      "dateAny": "Any time",
+      "date7d": "Last 7 days",
+      "date30d": "Last 30 days",
+      "date1y": "Last year",
+      "sizeLabel": "Filter by size",
+      "sizeAny": "Any size",
+      "sizeSmall": "< 1 MB",
+      "sizeMedium": "1 – 100 MB",
+      "sizeLarge": "> 100 MB",
+      "clear": "Clear",
+      "clearLabel": "Clear filters"
     },
     "sections": {
       "folders": "Folders",
@@ -139,7 +153,8 @@
       "deletePermanently": "Delete permanently",
       "moveSelectedToTrash": "Move selected to trash",
       "clearSelection": "Clear selection",
-      "downloadSelected": "Download selected"
+      "downloadSelected": "Download selected",
+      "moveSelected": "Move selected"
     },
     "mobileMenu": {
       "addToStarred": "Add to Starred",
@@ -174,8 +189,18 @@
         "title": "Delete forever?",
         "description_one": "This will permanently delete <strong>{{count}} selected item</strong> from your Telegram storage channel. This action cannot be undone.",
         "description_other": "This will permanently delete <strong>{{count}} selected items</strong> from your Telegram storage channel. This action cannot be undone."
+      },
+      "move": {
+        "title_one": "Move {{count}} item",
+        "title_other": "Move {{count}} items",
+        "location": "Location:",
+        "root": "My Drive",
+        "up": "Back",
+        "noFolders": "No folders here",
+        "submit": "Move here"
       }
-    }
+    },
+    "selectAll": "Select all items"
   },
   "actions": {
     "bootstrapPending": "Still loading your drive — please retry in a moment.",
@@ -255,5 +280,19 @@
       "success_other": "Successfully moved {{count}} items",
       "failed": "Failed to move items"
     }
+  },
+  "info": {
+    "encrypted": "End-to-end encrypted",
+    "offline": "Available offline",
+    "starred": "Starred",
+    "totalSize": "Total size",
+    "size": "Size",
+    "contents": "Contents",
+    "contentsSummary": "{{files}} files, {{folders}} folders",
+    "type": "Type",
+    "folder": "Folder",
+    "location": "Location",
+    "modified": "Last modified",
+    "breakdown": "Storage Breakdown"
   }
 }

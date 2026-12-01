@@ -4,7 +4,8 @@
     "close": "Fechar"
   },
   "splash": {
-    "connecting": "Conectando ao Telegram..."
+    "connecting": "Conectando ao Telegram...",
+    "restoringSession": "Restaurando sessão..."
   },
   "secureStore": {
     "unavailable": "O armazenamento seguro não está disponível. O TeleDrive não conseguiu acessar o chaveiro do sistema, então seu login e suas chaves não estão sendo salvos. Permita o acesso ao chaveiro e reinicie o app."
@@ -148,6 +149,7 @@
     "done": "Baixado",
     "cancelled": "Cancelado",
     "failedStatus": "Falha",
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "panelLabel": "Transferências de arquivos"
   }
 }

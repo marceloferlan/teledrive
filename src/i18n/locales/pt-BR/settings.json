@@ -77,7 +77,26 @@
       "description": "As pastas são espelhadas na raiz de backup do dispositivo e mantidas em sincronia. As alterações são salvas automaticamente.",
       "empty": "Nenhuma pasta adicionada ainda. Clique em “Adicionar pasta” abaixo.",
       "add": "Adicionar pasta",
-      "pickerTitle": "Escolha uma pasta para fazer backup"
+      "pickerTitle": "Escolha uma pasta para fazer backup",
+      "enterManually": "Digitar caminho manualmente",
+      "dialog": {
+        "title": "Selecionar pasta de origem",
+        "description": "Escolha uma pasta predefinida do dispositivo ou digite o caminho absoluto manualmente.",
+        "presets": "Pastas comuns do dispositivo",
+        "camera": "Câmera (DCIM)",
+        "downloads": "Downloads",
+        "pictures": "Imagens",
+        "documents": "Documentos",
+        "music": "Músicas",
+        "movies": "Filmes",
+        "whatsapp": "Mídia do WhatsApp",
+        "telegram": "Downloads do Telegram",
+        "customPath": "Caminho da pasta",
+        "pathPlaceholder": "/storage/emulated/0/Download",
+        "add": "Adicionar pasta",
+        "cancel": "Cancelar",
+        "invalidPath": "Informe um caminho de pasta válido"
+      }
     },
     "excludes": {
       "title": "Padrões de exclusão",
@@ -215,6 +234,18 @@
       "cancel": "Cancelar",
       "scanningHint": "Procurando arquivos não indexados e snapshots antigos do catálogo no seu canal de armazenamento…",
       "rateLimited": "Limite do Telegram atingido — tentando novamente em {{seconds}}s…"
+    },
+    "sync": {
+      "title": "Frequência de sincronização entre dispositivos",
+      "description": "Com que frequência o TeleDrive verifica seu canal do Telegram em busca de atualizações de outros dispositivos.",
+      "syncNow": "Sincronizar agora",
+      "syncedChanges": "Alterações remotas sincronizadas",
+      "upToDate": "Já está atualizado",
+      "every15s": "15 s",
+      "every30s": "30 s (padrão)",
+      "every60s": "1 min",
+      "every5m": "5 min",
+      "manual": "Somente manual"
     }
   },
   "about": {
