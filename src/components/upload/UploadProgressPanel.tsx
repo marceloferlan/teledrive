@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { logger } from "@/lib/logger";
 import { useTranslation } from "react-i18next";
 import { useFileStore } from "@/stores/fileStore";
@@ -70,6 +70,32 @@ function CircularProgress({ value }: { value: number }) {
   );
 }
 
+/**
+ * Display order: running transfers first, then queued ones, then finished
+ * (errors before completed). Stable, so items keep their queue order within a
+ * group.
+ */
+function transferRank(status: string): number {
+  switch (status) {
+    case "uploading":
+    case "downloading":
+    case "saving":
+    case "paused":
+      return 0;
+    case "done":
+      return 3;
+    case "error":
+    case "cancelled":
+      return 2;
+    default:
+      return 1;
+  }
+}
+
+function byTransferRank<T extends { status: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => transferRank(a.status) - transferRank(b.status));
+}
+
 export function UploadProgressPanel() {
   const uploadQueue = useFileStore((state) => state.uploadQueue);
   const clearQueue = useFileStore((state) => state.clearQueue);
@@ -88,6 +114,9 @@ export function UploadProgressPanel() {
       setIsVisible(true);
     }
   }, [uploadQueue.length, downloads.length]);
+
+  const sortedDownloads = useMemo(() => byTransferRank(downloads), [downloads]);
+  const sortedUploads = useMemo(() => byTransferRank(uploadQueue), [uploadQueue]);
 
   if (!isVisible || (uploadQueue.length === 0 && downloads.length === 0)) {
     return null;
@@ -214,7 +243,7 @@ export function UploadProgressPanel() {
               {t("transfers.downloads")}
             </div>
           )}
-          {downloads.map((item) => {
+          {sortedDownloads.map((item) => {
             const isActive =
               item.status === "downloading" ||
               item.status === "paused" ||
@@ -371,7 +400,7 @@ export function UploadProgressPanel() {
               {t("transfers.uploads")}
             </div>
           )}
-          {uploadQueue.map((item) => (
+          {sortedUploads.map((item) => (
             <div
               key={item.id}
               className="relative flex flex-col gap-1.5 p-3.5 hover:bg-[#f0f4f9]/50 dark:hover:bg-[#1f2124]/50 transition-colors"
