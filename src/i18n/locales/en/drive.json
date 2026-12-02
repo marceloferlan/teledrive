@@ -143,6 +143,20 @@
     "cancelled": "Cancelled",
     "failedStatus": "Failed",
     "retry": "Retry download",
-    "panelLabel": "File transfers"
+    "panelLabel": "File transfers",
+    "summary": {
+      "total_one": "{{count}} file",
+      "total_other": "{{count}} files",
+      "active_one": "{{count}} in progress",
+      "active_other": "{{count}} in progress",
+      "queued_one": "{{count}} queued",
+      "queued_other": "{{count}} queued",
+      "done_one": "{{count}} completed",
+      "done_other": "{{count}} completed",
+      "error_one": "{{count}} failed",
+      "error_other": "{{count}} failed",
+      "cancelled_one": "{{count}} cancelled",
+      "cancelled_other": "{{count}} cancelled"
+    }
   }
 }

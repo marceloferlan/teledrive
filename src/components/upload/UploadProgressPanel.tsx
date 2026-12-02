@@ -96,6 +96,62 @@ function byTransferRank<T extends { status: string }>(items: T[]): T[] {
   return [...items].sort((a, b) => transferRank(a.status) - transferRank(b.status));
 }
 
+
+interface TransferCounts {
+  total: number;
+  active: number;
+  queued: number;
+  done: number;
+  error: number;
+  cancelled: number;
+}
+
+function countTransfers(items: { status: string }[]): TransferCounts {
+  const c: TransferCounts = { total: items.length, active: 0, queued: 0, done: 0, error: 0, cancelled: 0 };
+  for (const { status } of items) {
+    const rank = transferRank(status);
+    if (rank === 0) c.active++;
+    else if (status === "done") c.done++;
+    else if (status === "error") c.error++;
+    else if (status === "cancelled") c.cancelled++;
+    else c.queued++;
+  }
+  return c;
+}
+
+function TransferSectionHeader({ title, counts }: { title: string; counts: TransferCounts }) {
+  const { t } = useTranslation("drive");
+  const chips: { key: keyof TransferCounts; className: string }[] = [
+    { key: "active", className: "text-[#0b57d0] dark:text-[#a8c7fa] bg-[#0b57d0]/10 dark:bg-[#a8c7fa]/10" },
+    { key: "queued", className: "text-[#444746] dark:text-[#c4c7c5] bg-slate-200/70 dark:bg-white/[0.06]" },
+    { key: "done", className: "text-[#146c2e] dark:text-[#6dd58c] bg-[#146c2e]/10 dark:bg-[#6dd58c]/10" },
+    { key: "error", className: "text-[#b3261e] dark:text-[#f2b8b5] bg-[#b3261e]/10 dark:bg-[#f2b8b5]/10" },
+    { key: "cancelled", className: "text-[#747775] dark:text-[#8e918f] bg-slate-200/70 dark:bg-white/[0.06]" },
+  ];
+  return (
+    <div className="px-3.5 pt-2.5 pb-1.5 flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between text-[10px] font-semibold uppercase tracking-wide text-[#747775] dark:text-[#8e918f]">
+        <span>{title}</span>
+        <span className="normal-case tracking-normal font-medium">
+          {t("transfers.summary.total", { count: counts.total })}
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {chips
+          .filter(({ key }) => counts[key] > 0)
+          .map(({ key, className }) => (
+            <span
+              key={key}
+              className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", className)}
+            >
+              {t(`transfers.summary.${key}`, { count: counts[key] })}
+            </span>
+          ))}
+      </div>
+    </div>
+  );
+}
+
 export function UploadProgressPanel() {
   const uploadQueue = useFileStore((state) => state.uploadQueue);
   const clearQueue = useFileStore((state) => state.clearQueue);
@@ -116,6 +172,8 @@ export function UploadProgressPanel() {
   }, [uploadQueue.length, downloads.length]);
 
   const sortedDownloads = useMemo(() => byTransferRank(downloads), [downloads]);
+  const downloadCounts = useMemo(() => countTransfers(downloads), [downloads]);
+  const uploadCounts = useMemo(() => countTransfers(uploadQueue), [uploadQueue]);
   const sortedUploads = useMemo(() => byTransferRank(uploadQueue), [uploadQueue]);
 
   if (!isVisible || (uploadQueue.length === 0 && downloads.length === 0)) {
@@ -239,9 +297,10 @@ export function UploadProgressPanel() {
       {!isMinimized && (
         <div className="flex flex-col flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.03] bg-white dark:bg-[#111214]">
           {downloads.length > 0 && (
-            <div className="px-3.5 pt-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wide text-[#747775] dark:text-[#8e918f]">
-              {t("transfers.downloads")}
-            </div>
+            <TransferSectionHeader
+              title={t("transfers.downloads")}
+              counts={downloadCounts}
+            />
           )}
           {sortedDownloads.map((item) => {
             const isActive =
@@ -396,9 +455,10 @@ export function UploadProgressPanel() {
           })}
 
           {uploadQueue.length > 0 && (
-            <div className="px-3.5 pt-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wide text-[#747775] dark:text-[#8e918f]">
-              {t("transfers.uploads")}
-            </div>
+            <TransferSectionHeader
+              title={t("transfers.uploads")}
+              counts={uploadCounts}
+            />
           )}
           {sortedUploads.map((item) => (
             <div

@@ -150,6 +150,20 @@
     "cancelled": "Cancelado",
     "failedStatus": "Falha",
     "retry": "Tentar novamente",
-    "panelLabel": "Transferências de arquivos"
+    "panelLabel": "Transferências de arquivos",
+    "summary": {
+      "total_one": "{{count}} arquivo",
+      "total_other": "{{count}} arquivos",
+      "active_one": "{{count}} em andamento",
+      "active_other": "{{count}} em andamento",
+      "queued_one": "{{count}} na fila",
+      "queued_other": "{{count}} na fila",
+      "done_one": "{{count}} concluído",
+      "done_other": "{{count}} concluídos",
+      "error_one": "{{count}} com erro",
+      "error_other": "{{count}} com erro",
+      "cancelled_one": "{{count}} cancelado",
+      "cancelled_other": "{{count}} cancelados"
+    }
   }
 }
